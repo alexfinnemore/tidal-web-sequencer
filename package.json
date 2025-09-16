@@ -1,0 +1,32 @@
+{
+  "name": "tidal-web-sequencer",
+  "version": "1.0.0",
+  "description": "A web-based pattern sequencer for TidalCycles",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "install-deps": "npm install"
+  },
+  "keywords": [
+    "tidal",
+    "tidalcycles",
+    "music",
+    "live-coding",
+    "patterns",
+    "osc",
+    "superdirt"
+  ],
+  "author": "Tidal Web App",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "ws": "^8.14.0",
+    "node-osc": "^8.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

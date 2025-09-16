@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tidal Pattern Sequencer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #4a9eff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            color: #ccc;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #3a8eef;
+        }
+
+        .btn.danger {
+            background: #ff4a4a;
+        }
+
+        .btn.danger:hover {
+            background: #ef3a3a;
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        input[type="number"], input[type="text"] {
+            background: #333;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .pattern-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+        }
+
+        .pattern-slot {
+            background: #2a2a2a;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #333;
+            transition: border-color 0.2s;
+        }
+
+        .pattern-slot.active {
+            border-color: #4a9eff;
+        }
+
+        .slot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .slot-title {
+            color: #4a9eff;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .slot-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .slot-controls .btn {
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .pattern-input {
+            width: 100%;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1.1em;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .pattern-input:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+
+        .pattern-examples {
+            margin-top: 30px;
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .pattern-examples h3 {
+            color: #4a9eff;
+            margin-bottom: 15px;
+        }
+
+        .example {
+            background: #1a1a1a;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 3px solid #4a9eff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .example:hover {
+            background: #333;
+        }
+
+        .example-code {
+            color: #88ff88;
+            font-family: inherit;
+        }
+
+        .example-description {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .status.connected {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .status.disconnected {
+            background: #ff4a4a;
+            color: white;
+        }
+
+        .tempo-display {
+            font-size: 1.2em;
+            color: #4a9eff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Tidal Pattern Sequencer</h1>
+            <p>Live code algorithmic patterns with Tidal's mini-notation</p>
+        </div>
+
+        <div class="status disconnected" id="status">
+            Disconnected from SuperDirt
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <button class="btn" id="connectBtn">Connect to SuperDirt</button>
+            </div>
+            
+            <div class="control-group">
+                <label for="bpm">BPM:</label>
+                <input type="number" id="bpm" value="120" min="60" max="200" step="1">
+                <span class="tempo-display" id="tempoDisplay">120 BPM</span>
+            </div>
+
+            <div class="control-group">
+                <button class="btn danger" id="hushBtn">Hush All</button>
+            </div>
+        </div>
+
+        <div class="pattern-slots" id="patternSlots">
+            <!-- Pattern slots will be generated by JavaScript -->
+        </div>
+
+        <div class="pattern-examples">
+            <h3>Example Patterns (click to try):</h3>
+            
+            <div class="example" data-pattern='s "bd sd bd sd"'>
+                <div class="example-code">s "bd sd bd sd"</div>
+                <div class="example-description">Basic kick and snare pattern</div>
+            </div>
+
+            <div class="example" data-pattern='s "bd*2 sd bd [cp cp]"'>
+                <div class="example-code">s "bd*2 sd bd [cp cp]"</div>
+                <div class="example-description">Pattern with subdivisions and grouping</div>
+            </div>
+
+            <div class="example" data-pattern='s "bd sd bd sd" # speed "1 2 1 0.5"'>
+                <div class="example-code">s "bd sd bd sd" # speed "1 2 1 0.5"</div>
+                <div class="example-description">Adding speed variations</div>
+            </div>
+
+            <div class="example" data-pattern='s "[bd bd] [sd cp] [bd sd] [cp bd]" # gain "0.8"'>
+                <div class="example-code">s "[bd bd] [sd cp] [bd sd] [cp bd]" # gain "0.8"</div>
+                <div class="example-description">Complex rhythm with gain control</div>
+            </div>
+
+            <div class="example" data-pattern='s "bd(3,8)" # n (irand 8)'>
+                <div class="example-code">s "bd(3,8)" # n (irand 8)</div>
+                <div class="example-description">Euclidean rhythm with random sample selection</div>
+            </div>
+
+            <div class="example" data-pattern='s "arpy*8" # speed (range 0.5 2 $ sine) # pan (range 0 1 $ slow 4 $ sine)'>
+                <div class="example-code">s "arpy*8" # speed (range 0.5 2 $ sine) # pan (range 0 1 $ slow 4 $ sine)</div>
+                <div class="example-description">Continuous patterns with sine waves</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
